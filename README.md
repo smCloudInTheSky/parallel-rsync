@@ -28,6 +28,18 @@ cargo install --path .
 
 The compiled binary is `target/release/prsync`.
 
+## Prebuilt binaries
+
+Version tags publish Linux (`x86_64`, `aarch64`) and macOS (`aarch64`,
+`x86_64`) archives on the GitHub Releases page, along with a `SHA256SUMS`
+file. Download the archive for your platform, verify it, and put `prsync` on
+your `PATH`:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing   # Linux
+shasum -a 256 -c SHA256SUMS                # macOS
+```
+
 # Usage
 
 If your `rsync` command looks like this:
@@ -203,6 +215,45 @@ exits with status `128 + signal`.
   rejected. `--relative`/`-R` and `--no-relative` are also rejected because
   chunk paths rely on relative path preservation with the listing root. Use
   `prsync --list` instead of rsync's `--list-only`.
+
+# Development and CI
+
+Run the same validation that GitHub Actions runs:
+
+```bash
+./scripts/validate.sh
+```
+
+This checks formatting, clippy (warnings denied), the test suite, a release
+build, and a smoke test of the release binary. It requires `cargo`, `rustfmt`,
+`clippy`, and `rsync`.
+
+CI runs this script on every pull request and on pushes to `main`
+(`.github/workflows/ci.yml`).
+
+## Releases
+
+Releases are built from version tags. To publish a new version:
+
+1. Update `version` in `Cargo.toml`, then run `cargo check` so `Cargo.lock` is
+   in sync.
+2. Commit the version bump on `main`.
+3. Tag it and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+
+The release workflow verifies that the tag matches `Cargo.toml`, runs
+`./scripts/validate.sh`, builds archives for Linux x86_64/aarch64 and macOS
+arm64/x86_64, generates `SHA256SUMS`, and publishes a GitHub Release. You can
+build the same archives locally for the host target with:
+
+```bash
+./scripts/build-release.sh
+# or for specific targets
+./scripts/build-release.sh x86_64-unknown-linux-gnu
+```
+
+Outputs are written to `dist/`. To exercise the release workflow without
+publishing a release, run it manually from the Actions tab with `dry_run`
+enabled.
 
 # Licence
 
