@@ -1,0 +1,11 @@
+[package]
+name = "prsync"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+description = "Parallel rsync wrapper that schedules files across several rsync processes"
+repository = "https://github.com/smCloudInTheSky/parallel-rsync"
+
+[dependencies]
+# Signal handling only: everything else uses the standard library.
+libc = "0.2"
